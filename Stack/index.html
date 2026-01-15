@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Blinkit Inspired Grocery Store</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f8f9fa;
+        }
+        .navbar {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 40px;
+            z-index: 100;
+        }
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #6cc24a;
+            letter-spacing: 1px;
+        }
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+        .nav-links a {
+            color: #222;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+        .nav-links a:hover {
+            background: #e6ffe6;
+        }
+        .cart {
+            position: relative;
+            cursor: pointer;
+        }
+        .cart-icon {
+            font-size: 1.6rem;
+            color: #6cc24a;
+        }
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ff5252;
+            color: #fff;
+            border-radius: 50%;
+            font-size: 0.8rem;
+            padding: 2px 6px;
+        }
+        .search-bar {
+            margin: 30px auto 20px auto;
+            max-width: 500px;
+            display: flex;
+            align-items: center;
+            background: #fff;
+            border-radius: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            padding: 8px 20px;
+        }
+        .search-bar input {
+            border: none;
+            outline: none;
+            font-size: 1rem;
+            flex: 1;
+            padding: 8px 0;
+            background: transparent;
+        }
+        .search-bar button {
+            background: #6cc24a;
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 18px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .search-bar button:hover {
+            background: #57a03a;
+        }
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 24px;
+            max-width: 1100px;
+            margin: 30px auto;
+        }
+        .product-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.15s;
+        }
+        .product-card:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 4px 16px rgba(108,194,74,0.12);
+        }
+        .product-img {
+            width: 90px;
+            height: 90px;
+            object-fit: contain;
+            margin-bottom: 12px;
+        }
+        .product-title {
+            font-weight: 600;
+            margin-bottom: 6px;
+            text-align: center;
+        }
+        .product-price {
+            color: #6cc24a;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .add-btn {
+            background: #6cc24a;
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            padding: 7px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .add-btn:hover {
+            background: #57a03a;
+        }
+        @media (max-width: 700px) {
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 12px 10px;
+            }
+            .search-bar {
+                max-width: 95vw;
+            }
+            .products {
+                grid-template-columns: 1fr 1fr;
+                gap: 14px;
+            }
+        }
+        @media (max-width: 480px) {
+            .products {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <span class="logo">blinkit</span>
+        <div class="nav-links">
+            <a href="#">Home</a>
+            <a href="#">Dashboard</a>
+            <a href="#">Account</a>
+            <a href="#">File</a>
+            <a href="#">Login</a>
+            <a href="#">Signup</a>
+        </div>
+        <div class="cart" onclick="alert('Cart feature coming soon!')">
+            <span class="cart-icon">&#128722;</span>
+            <span class="cart-count" id="cartCount">0</span>
+        </div>
+    </div>
+    <form class="search-bar" onsubmit="return searchProducts(event)">
+        <input type="text" id="searchInput" placeholder="Search for fruits, vegetables, groceries...">
+        <button type="submit">Search</button>
+    </form>
+    <div class="products" id="products">
+        <!-- Product cards will be injected by JS -->
+    </div>
+    <script>
+        // Sample products
+        const products = [
+            {id:1, name:"Fresh Apples", price:99, img:"https://img.icons8.com/color/96/apple.png"},
+            {id:2, name:"Bananas", price:45, img:"https://img.icons8.com/color/96/banana.png"},
+            {id:3, name:"Tomatoes", price:30, img:"https://img.icons8.com/color/96/tomato.png"},
+            {id:4, name:"Milk 1L", price:55, img:"https://img.icons8.com/color/96/milk-bottle.png"},
+            {id:5, name:"Bread", price:40, img:"https://img.icons8.com/color/96/bread.png"},
+            {id:6, name:"Potatoes", price:25, img:"https://img.icons8.com/color/96/potato.png"},
+            {id:7, name:"Eggs (6pc)", price:60, img:"https://img.icons8.com/color/96/eggs.png"},
+            {id:8, name:"Orange Juice", price:80, img:"https://img.icons8.com/color/96/orange-juice.png"},
+        ];
+        let cart = [];
+
+        function renderProducts(list) {
+            const container = document.getElementById('products');
+            container.innerHTML = '';
+            if(list.length === 0) {
+                container.innerHTML = '<p style="grid-column:1/-1;text-align:center;">No products found.</p>';
+                return;
+            }
+            list.forEach(prod => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <img src="${prod.img}" alt="${prod.name}" class="product-img">
+                    <div class="product-title">${prod.name}</div>
+                    <div class="product-price">₹${prod.price}</div>
+                    <button class="add-btn" onclick="addToCart(${prod.id})">Add to Cart</button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function addToCart(id) {
+            cart.push(id);
+            document.getElementById('cartCount').textContent = cart.length;
+            alert('Added to cart!');
+        }
+
+        function searchProducts(e) {
+            e.preventDefault();
+            const q = document.getElementById('searchInput').value.trim().toLowerCase();
+            const filtered = products.filter(p => p.name.toLowerCase().includes(q));
+            renderProducts(filtered);
+            return false;
+        }
+
+        // Initial render
+        renderProducts(products);
+    </script>
+</body>
+</html>
